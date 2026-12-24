@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Streaky</title>
+<meta name="claude:search" content="A daily consistency heatmap tracker in Hinglish, similar to a coding submissions or contribution graph. Tap a day to mark work or break, and see your streak and totals.">
+<style>
+:root{--bg:#f3f6fb;--ink:#172033;--mute:#56627a;--empty:#dde3ee;--work:#1f9d63;--break:#f0a63a;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141a29;--ink:#edf1fa;--mute:#a3aec6;--empty:#2a3348;--work:#3fca87;--break:#f5b758;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141a29;--ink:#edf1fa;--mute:#a3aec6;--empty:#2a3348;--work:#3fca87;--break:#f5b758;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 16px}
+h1{margin:0;font-size:1.7rem}p{color:var(--mute);margin:6px 0 16px}
+#today{display:flex;gap:10px}
+button{font:inherit;border:0;cursor:pointer;color:var(--ink);background:var(--empty)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+#today button{flex:1;padding:14px;border-radius:10px;font-weight:600}
+#stats{margin:18px 0;font-size:1.05rem;color:var(--ink)}
+#scroll{overflow-x:auto;padding:4px}
+#map{display:grid;grid-template-rows:18px repeat(7,26px);grid-auto-flow:column;grid-auto-columns:26px;gap:4px;width:max-content}
+#map span{font-size:12px;color:var(--mute);white-space:nowrap}
+#map button{padding:0;border-radius:5px}
+#map button:disabled{opacity:.35;cursor:default}
+#map .w,.w.k{background:var(--work)}#map .b,.b.k{background:var(--break)}
+#map .t{box-shadow:0 0 0 2px var(--ink)}
+.k{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 6px 0 12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Streaky</h1>
+<p>Kisi bhi din pe tap karo: kaam → break → khali.</p>
+<div id="today"><button id="bw">Aaj kaam kiya</button><button id="bb">Aaj break liya</button></div>
+<p id="stats" aria-live="polite"></p>
+<div id="scroll"><div id="map"></div></div>
+<p><i class="k w" style="margin-left:0"></i>Kaam<i class="k b"></i>Break<i class="k" style="background:var(--empty)"></i>Mark nahi kiya</p>
+<p id="note">Data sirf isi browser mein save hota hai. Browser data delete karoge to ye bhi hat jayega.</p>
+</main>
+<script>
+let d={};try{d=JSON.parse(localStorage.getItem('kaam-map'))||{}}catch(e){}
+const key=x=>x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate();
+const add=(x,n)=>new Date(x.getFullYear(),x.getMonth(),x.getDate()+n);
+function save(){try{localStorage.setItem('kaam-map',JSON.stringify(d))}catch(e){note.textContent='Is browser mein save nahi ho raha.'}}
+function set(k,v){v?d[k]=v:delete d[k];save();draw()}
+function draw(){
+const box=document.getElementById("scroll");
+const now=new Date(),t=add(now,0),start=add(t,-((t.getDay()+6)%7)-25*7);
+const left=box.scrollLeft,first=!map.children.length;
+map.innerHTML='';let month=-1;
+for(let w=0;w<26;w++){
+const mon=add(start,w*7),h=document.createElement('span');
+if(mon.getMonth()!==month){month=mon.getMonth();h.textContent=mon.toLocaleString('en',{month:'short'})}
+map.append(h);
+for(let i=0;i<7;i++){
+const day=add(mon,i),k=key(day),b=document.createElement('button');
+b.className=(d[k]||'')+(k===key(t)?' t':'');
+b.disabled=day>t;
+b.title=b.ariaLabel=day.toDateString()+': '+(d[k]=='w'?'kaam':d[k]=='b'?'break':'khali');
+b.onclick=()=>set(k,!d[k]?'w':d[k]=='w'?'b':'');
+map.append(b)}}
+box.scrollLeft=first?box.scrollWidth:left;
+let s=0,x=d[key(t)]?t:add(t,-1);
+while(d[key(x)]=='w'){s++;x=add(x,-1)}
+const v=Object.values(d);
+stats.textContent='Streak: '+s+' din. Total kaam: '+v.filter(a=>a=='w').length+', break: '+v.filter(a=>a=='b').length+'.'}
+bw.onclick=()=>set(key(new Date()),'w');
+bb.onclick=()=>set(key(new Date()),'b');
+draw();
+</script>
+</body>
+</html>
