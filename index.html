@@ -34,6 +34,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
 <h1>Streaky</h1>
 <p>Kisi bhi din pe tap karo: kaam → break → khali.</p>
 <div id="today"><button id="bw">Aaj kaam kiya</button><button id="bb">Aaj break liya</button></div>
+<input id="noteBox" placeholder="Aaj kya kiya?" style="width:100%;box-sizing:border-box;padding:12px;margin-top:10px;font:inherit">
 <p id="stats" aria-live="polite"></p>
 <div id="scroll"><div id="map"></div></div>
 <p><i class="k w" style="margin-left:0"></i>Kaam<i class="k b"></i>Break<i class="k" style="background:var(--empty)"></i>Mark nahi kiya</p>
@@ -68,6 +69,13 @@ const v=Object.values(d);
 stats.textContent='Streak: '+s+' din. Total kaam: '+v.filter(a=>a=='w').length+', break: '+v.filter(a=>a=='b').length+'.'}
 bw.onclick=()=>set(key(new Date()),'w');
 bb.onclick=()=>set(key(new Date()),'b');
+let notes={};
+try{notes=JSON.parse(localStorage.getItem('streaky-notes'))||{}}catch(e){}
+noteBox.value=notes[key(new Date())]||'';
+noteBox.oninput=()=>{
+  notes[key(new Date())]=noteBox.value;
+  try{localStorage.setItem('streaky-notes',JSON.stringify(notes))}catch(e){}
+};
 draw();
 </script>
 </body>
