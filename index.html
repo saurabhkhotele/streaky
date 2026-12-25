@@ -32,13 +32,13 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
 <body>
 <main>
 <h1>Streaky</h1>
-<p>Kisi bhi din pe tap karo: kaam → break → khali.</p>
-<div id="today"><button id="bw">Aaj kaam kiya</button><button id="bb">Aaj break liya</button></div>
-<input id="noteBox" placeholder="Aaj kya kiya?" style="width:100%;box-sizing:border-box;padding:12px;margin-top:10px;font:inherit">
+<p>Tap any day: work → break → empty.</p>
+<div id="today"><button id="bw">worked today</button><button id="bb">took a break</button></div>
+<input id="noteBox" placeholder=" What did you do today?" style="width:100%;box-sizing:border-box;padding:12px;margin-top:10px;font:inherit">
 <p id="stats" aria-live="polite"></p>
 <div id="scroll"><div id="map"></div></div>
-<p><i class="k w" style="margin-left:0"></i>Kaam<i class="k b"></i>Break<i class="k" style="background:var(--empty)"></i>Mark nahi kiya</p>
-<p id="note">Data sirf isi browser mein save hota hai. Browser data delete karoge to ye bhi hat jayega.</p>
+<p><i class="k w" style="margin-left:0"></i>Work<i class="k b"></i>Break<i class="k" style="background:var(--empty)"></i>Not marked</p>
+<p id="note">Data is saved only in this browser. Clearing browser data will delete it.</p>
 </main>
 <script>
 let d={};try{d=JSON.parse(localStorage.getItem('kaam-map'))||{}}catch(e){}
@@ -66,7 +66,7 @@ box.scrollLeft=first?box.scrollWidth:left;
 let s=0,x=d[key(t)]?t:add(t,-1);
 while(d[key(x)]=='w'){s++;x=add(x,-1)}
 const v=Object.values(d);
-stats.textContent='Streak: '+s+' din. Total kaam: '+v.filter(a=>a=='w').length+', break: '+v.filter(a=>a=='b').length+'.'}
+stats.textContent='Streak: '+s+'  days. total work: '+v.filter(a=>a=='w').length+', break: '+v.filter(a=>a=='b').length+'.'}
 bw.onclick=()=>set(key(new Date()),'w');
 bb.onclick=()=>set(key(new Date()),'b');
 let notes={};
