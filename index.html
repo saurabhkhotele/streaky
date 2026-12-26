@@ -90,6 +90,24 @@ function showNotes(){
 }
 noteBox.onchange=showNotes;
 showNotes();
+const rep=document.createElement('p');
+stats.after(rep);
+function report(){
+  const now=new Date();
+  const m=now.getFullYear()+'-'+(now.getMonth()+1)+'-';
+  const work=Object.keys(d).filter(k=>d[k]=='w');
+  let best=0;
+  work.forEach(k=>{
+    const [y,mo,day]=k.split('-');
+    let x=new Date(y,mo-1,day),n=0;
+    while(d[key(x)]=='w'){n++;x=add(x,-1)}
+    best=Math.max(best,n);
+  });
+  rep.textContent='This month: '+work.filter(k=>k.startsWith(m)).length+' work days. Longest streak: '+best+' days.';
+    rep.textContent+=' Badges: '+([7,30,100].filter(n=>best>=n).map(n=>'🏆 '+n+' days').join(', ')||'none yet, first at 7 days');
+}
+new MutationObserver(report).observe(stats,{childList:true});
+report();
 draw();
 </script>
 </body>
