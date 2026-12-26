@@ -48,10 +48,10 @@ pick.value=habit;
 pick.style.cssText='font:inherit;padding:10px;margin-bottom:12px';
 document.getElementById('today').before(pick);
 pick.onchange=()=>{try{localStorage.setItem('streaky-habit',pick.value);location.reload()}catch(e){}};
-let d={};try{d=JSON.parse(localStorage.getItem('kaam-map'+Habit))||{}}catch(e){}
+let d={};try{d=JSON.parse(localStorage.getItem('kaam-map'+habit))||{}}catch(e){}
 const key=x=>x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate();
 const add=(x,n)=>new Date(x.getFullYear(),x.getMonth(),x.getDate()+n);
-function save(){try{localStorage.setItem('kaam-map'+Habit,JSON.stringify(d))}catch(e){note.textContent='Is browser mein save nahi ho raha.'}}
+function save(){try{localStorage.setItem('kaam-map'+habit,JSON.stringify(d))}catch(e){note.textContent='Is browser mein save nahi ho raha.'}}
 function set(k,v){v?d[k]=v:delete d[k];save();draw()}
 function draw(){
 const box=document.getElementById("scroll");
@@ -81,7 +81,7 @@ try{notes=JSON.parse(localStorage.getItem('streaky-notes'+habit))||{}}catch(e){}
 noteBox.value=notes[key(new Date())]||'';
 noteBox.oninput=()=>{
   notes[key(new Date())]=noteBox.value;
-  try{localStorage.setItem('streaky-notes',JSON.stringify(notes))}catch(e){}
+  try{localStorage.setItem('streaky-notes'+habit,JSON.stringify(notes))}catch(e){}
 };
 const list=document.createElement('div');
 document.querySelector('main').append(list);
