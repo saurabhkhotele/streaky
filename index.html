@@ -76,6 +76,20 @@ noteBox.oninput=()=>{
   notes[key(new Date())]=noteBox.value;
   try{localStorage.setItem('streaky-notes',JSON.stringify(notes))}catch(e){}
 };
+const list=document.createElement('div');
+document.querySelector('main').append(list);
+function showNotes(){
+  list.innerHTML='<h3>Old notes</h3>';
+  Object.keys(notes).filter(k=>notes[k])
+  .sort((a,b)=>new Date(b.replace(/-/g,'/'))-new Date(a.replace(/-/g,'/')))
+  .forEach(k=>{
+    const p=document.createElement('p');
+    p.textContent=k+': '+notes[k];
+    list.append(p);
+  });
+}
+noteBox.onchange=showNotes;
+showNotes();
 draw();
 </script>
 </body>
