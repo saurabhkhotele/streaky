@@ -41,10 +41,17 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
 <p id="note">Data is saved only in this browser. Clearing browser data will delete it.</p>
 </main>
 <script>
-let d={};try{d=JSON.parse(localStorage.getItem('kaam-map'))||{}}catch(e){}
+  let habit='';try{habit=localStorage.getItem('streaky-habit')||''}catch(e){}
+const pick=document.createElement('select');
+pick.innerHTML='<option value="">General</option><option value="-coding">Coding</option><option value="-gym">Gym</option><option value="-study">Study</option>';
+pick.value=habit;
+pick.style.cssText='font:inherit;padding:10px;margin-bottom:12px';
+document.getElementById('today').before(pick);
+pick.onchange=()=>{try{localStorage.setItem('streaky-habit',pick.value);location.reload()}catch(e){}};
+let d={};try{d=JSON.parse(localStorage.getItem('kaam-map'+Habit))||{}}catch(e){}
 const key=x=>x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate();
 const add=(x,n)=>new Date(x.getFullYear(),x.getMonth(),x.getDate()+n);
-function save(){try{localStorage.setItem('kaam-map',JSON.stringify(d))}catch(e){note.textContent='Is browser mein save nahi ho raha.'}}
+function save(){try{localStorage.setItem('kaam-map'+Habit,JSON.stringify(d))}catch(e){note.textContent='Is browser mein save nahi ho raha.'}}
 function set(k,v){v?d[k]=v:delete d[k];save();draw()}
 function draw(){
 const box=document.getElementById("scroll");
@@ -70,7 +77,7 @@ stats.textContent='Streak: '+s+'  days. total work: '+v.filter(a=>a=='w').length
 bw.onclick=()=>set(key(new Date()),'w');
 bb.onclick=()=>set(key(new Date()),'b');
 let notes={};
-try{notes=JSON.parse(localStorage.getItem('streaky-notes'))||{}}catch(e){}
+try{notes=JSON.parse(localStorage.getItem('streaky-notes'+habit))||{}}catch(e){}
 noteBox.value=notes[key(new Date())]||'';
 noteBox.oninput=()=>{
   notes[key(new Date())]=noteBox.value;
