@@ -66,6 +66,7 @@ for(let i=0;i<7;i++){
 const day=add(mon,i),k=key(day),b=document.createElement('button');
 b.className=(d[k]||'')+(k===key(t)?' t':'');
 b.disabled=day>t;
+b.textContent=day.getDate();b.style.fontSize='11px';b.style.color=d[k]?'#10231a':'';
 b.title=b.ariaLabel=day.toDateString()+': '+(d[k]=='w'?'kaam':d[k]=='b'?'break':'khali');
 b.onclick=()=>set(k,!d[k]?'w':d[k]=='w'?'b':'');
 map.append(b)}}
