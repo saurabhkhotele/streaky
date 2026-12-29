@@ -113,10 +113,35 @@ function report(){
   });
   rep.textContent='This month: '+work.filter(k=>k.startsWith(m)).length+' work days. Longest streak: '+best+' days.';
     rep.textContent+=' Badges: '+([7,30,100].filter(n=>best>=n).map(n=>'🏆 '+n+' days').join(', ')||'none yet, first at 7 days');
+        const goal=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  const done=work.filter(k=>k.startsWith(m)).length;
+  rep.textContent+=' Goal: '+done+'/'+goal+' ('+Math.round(done/goal*100)+'%)';
 }
 new MutationObserver(report).observe(stats,{childList:true});
 report();
 draw();
+</script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDiWdeK5ntOY0YpQWEfh3fhPM-ZLYkkh4o",
+  authDomain: "streaky-d3cd8.firebaseapp.com",
+  projectId: "streaky-d3cd8",
+  storageBucket: "streaky-d3cd8.firebasestorage.app",
+  messagingSenderId: "793252184319",
+  appId: "1:793252184319:web:c99376c31ebe87ad930cca"
+};
+
+const auth=getAuth(initializeApp(firebaseConfig));
+const btn=document.createElement('button');
+btn.style.cssText='padding:10px 14px;border-radius:8px;margin-bottom:12px';
+document.querySelector('main').prepend(btn);
+onAuthStateChanged(auth,user=>{
+  btn.textContent=user?'Log out ('+user.displayName+')':'Sign in with Google';
+  btn.onclick=()=>user?signOut(auth):signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>alert(e.code));
+});
 </script>
 </body>
 </html>
