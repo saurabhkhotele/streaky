@@ -65,10 +65,10 @@ function save(){try{localStorage.setItem('kaam-map'+habit,JSON.stringify(d))}cat
 function set(k,v){v?d[k]=v:delete d[k];save();draw()}
 function draw(){
 const box=document.getElementById("scroll");
-const now=new Date(),t=add(now,0),start=add(t,-((t.getDay()+6)%7)-25*7);
+const now=new Date(),t=add(now,0),start=add(t,-((t.getDay()+6)%7)-4*7);
 const left=box.scrollLeft,first=!map.children.length;
 map.innerHTML='';let month=-1;
-for(let w=0;w<26;w++){
+for(let w=0;w<57;w++){
 const mon=add(start,w*7),h=document.createElement('span');
 if(mon.getMonth()!==month){month=mon.getMonth();h.textContent=mon.toLocaleString('en',{month:'short'})}
 map.append(h);
@@ -80,7 +80,7 @@ b.textContent=day.getDate();b.style.fontSize='11px';b.style.color=d[k]?'#10231a'
 b.title=b.ariaLabel=day.toDateString()+': '+(d[k]=='w'?'kaam':d[k]=='b'?'break':'khali');
 b.onclick=()=>set(k,!d[k]?'w':d[k]=='w'?'b':'');
 map.append(b)}}
-box.scrollLeft=first?box.scrollWidth:left;
+box.scrollLeft=first?0:left;
 let s=0,x=d[key(t)]?t:add(t,-1);
 while(d[key(x)]=='w'){s++;x=add(x,-1)}
 const v=Object.values(d);
@@ -268,6 +268,24 @@ bw.addEventListener('click',()=>{
     c.animate([{transform:'none'},{transform:'translateY(105vh) rotate(720deg)'}],{duration:1500+Math.random()*1500}).onfinish=()=>c.remove();
   }
 });
+})();
+</script>
+<script>
+(()=>{
+const H={'1-26':'Republic Day','2-19':'Shivaji Jayanti','3-6':'Mahashivratri','3-10':'Ramzan Eid','3-22':'Dhulivandan','3-26':'Good Friday','4-7':'Gudi Padwa','4-14':'Ambedkar Jayanti','4-15':'Ram Navami','4-19':'Mahavir Jayanti','5-1':'Maharashtra Day','5-17':'Bakri Eid','5-20':'Buddha Purnima','6-16':'Muharram','8-15':'Independence Day','9-4':'Ganesh Chaturthi','10-2':'Gandhi Jayanti','10-9':'Dussehra','10-29':'Diwali','10-30':'Balipratipada','11-14':'Guru Nanak Jayanti','12-25':'Christmas'};
+const all=Object.entries(H).map(([k,n])=>{const [m,day]=k.split('-');return {date:new Date(2027,m-1,day),n}});
+function mark(){
+  map.querySelectorAll('button').forEach(b=>{
+    const h=all.find(x=>b.title.startsWith(x.date.toDateString()));
+    if(h){b.style.outline='2px solid #ff5c8a';b.style.opacity='.85';b.title+=', '+h.n}
+  });
+}
+new MutationObserver(mark).observe(stats,{childList:true});
+mark();
+const list=document.createElement('div');
+const today=add(new Date(),0);
+list.innerHTML='<h3>Upcoming holidays</h3>'+all.filter(x=>x.date>=today).slice(0,5).map(x=>'<p>🌸 '+x.date.toDateString().slice(0,10)+': '+x.n+'</p>').join('');
+scroll.ownerDocument.getElementById('scroll').after(list);
 })();
 </script>
 </body>
