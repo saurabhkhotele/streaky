@@ -142,6 +142,44 @@ onAuthStateChanged(auth,user=>{
   btn.textContent=user?'Log out ('+user.displayName+')':'Sign in with Google';
   btn.onclick=()=>user?signOut(auth):signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>alert(e.code));
 });
+import {getFirestore,doc,getDocFromServer,setDoc} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+const db=getFirestore(auth.app);
+const KEYS=['kaam-map','streaky-notes'].flatMap(k=>['','-coding','-gym','-study'].map(h=>k+h));
+const read=()=>{const o={};KEYS.forEach(k=>{const v=JSON.parse(localStorage.getItem(k)||'{}');for(const day in v)if(v[day])o[k+'|'+day]=v[day]});return o};
+const getBase=()=>JSON.parse(localStorage.getItem('streaky-base')||'{}');
+const same=(a,b)=>Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(x=>a[x]===b[x]);
+let busy=false,warned=false;
+async function sync(){
+  const user=auth.currentUser;
+  if(!user||busy)return;
+  const owner=localStorage.getItem('streaky-owner');
+  if(owner&&owner!==user.uid)return;
+  busy=true;
+  try{
+    const ref=doc(db,'users',user.uid);
+    const snap=await getDocFromServer(ref);
+    const cloud=snap.exists()?JSON.parse(snap.data().data):{};
+    const base=getBase(),local=read(),out={};
+    new Set([...Object.keys(local),...Object.keys(cloud)]).forEach(x=>{
+      const v=local[x]!==base[x]?local[x]:cloud[x];
+      if(v)out[x]=v;
+    });
+    if(!same(out,cloud))await setDoc(ref,{data:JSON.stringify(out)});
+    if(!same(read(),local))return;
+    if(!same(out,local))KEYS.forEach(k=>{
+      const v={};
+      for(const x in out){const [key,day]=x.split('|');if(key===k)v[day]=out[x]}
+      localStorage.setItem(k,JSON.stringify(v));
+    });
+    localStorage.setItem('streaky-owner',user.uid);
+    localStorage.setItem('streaky-base',JSON.stringify(out));
+    if(!same(out,local))location.reload();
+  }catch(e){if(!warned){warned=true;alert('Sync: '+e.code)}}
+  finally{busy=false}
+}
+onAuthStateChanged(auth,sync);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+setInterval(()=>{if(!same(read(),getBase()))sync()},3000);
 </script>
 </body>
 </html>
