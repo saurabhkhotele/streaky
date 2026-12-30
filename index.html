@@ -27,6 +27,16 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
 #map .w,.w.k{background:var(--work)}#map .b,.b.k{background:var(--break)}
 #map .t{box-shadow:0 0 0 2px var(--ink)}
 .k{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 6px 0 12px}
+:root:root{--bg:#0d1117;--ink:#f0f6fc;--mute:#8b949e;--empty:#21262d;--work:#39d98a;--break:#ffb547;color-scheme:dark}
+body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(circle at top,#17263c,var(--bg) 60%) fixed}
+h1{font-size:2.4rem;letter-spacing:-1px}
+#today button{padding:18px;border-radius:16px;font-size:1.05rem}
+#today #bw{background:var(--work);color:#06210f;box-shadow:0 8px 24px #39d98a40}
+#today #bb{background:var(--break);color:#2b1a00;box-shadow:0 8px 24px #ffb54740}
+select,#noteBox{background:#161b22;color:var(--ink);border:1px solid #30363d;border-radius:12px}
+#stats{font-size:1.2rem;font-weight:700}
+#scroll{background:#161b22;border:1px solid #30363d;border-radius:18px;padding:14px}
+#map button{border-radius:7px}
 </style>
 </head>
 <body>
@@ -226,6 +236,39 @@ file.onchange=()=>{
   };
   img.src=URL.createObjectURL(file.files[0]);
 };
+</script>
+<script>
+(()=>{
+const quotes=['Small steps every day.','Show up, even for 10 minutes.','Don\'t break the chain.','Done is better than perfect.','Future you will thank you.'];
+const q=document.createElement('p');
+q.textContent='💡 '+quotes[new Date().getDate()%quotes.length];
+document.querySelector('h1').after(q);
+
+const cards=document.createElement('div');
+stats.before(cards);
+function show(){
+  const now=new Date();
+  const month=now.getFullYear()+'-'+(now.getMonth()+1)+'-';
+  const days=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  const done=Object.keys(d).filter(k=>k.startsWith(month)&&d[k]=='w').length;
+  let x=d[key(now)]?now:add(now,-1),s=0;
+  while(d[key(x)]=='w'){s++;x=add(x,-1)}
+  const pct=Math.round(done/days*100);
+  const card=(a,b)=>'<div style="flex:1;background:var(--empty);border-radius:14px;padding:12px;text-align:center"><div style="font-size:1.6rem;font-weight:800">'+a+'</div><small>'+b+'</small></div>';
+  cards.innerHTML='<div style="display:flex;gap:8px;margin-top:14px">'+card('🔥 '+s,'Streak')+card(done,'This month')+card(pct+'%','Goal')+'</div><div style="height:10px;background:var(--empty);border-radius:9px;margin-top:10px"><div style="height:100%;width:'+pct+'%;background:var(--work);border-radius:9px"></div></div>';
+}
+new MutationObserver(show).observe(stats,{childList:true});
+show();
+
+bw.addEventListener('click',()=>{
+  for(let i=0;i<60;i++){
+    const c=document.createElement('i');
+    c.style.cssText='position:fixed;top:-10px;width:8px;height:12px;pointer-events:none;z-index:20;left:'+Math.random()*100+'vw;background:hsl('+Math.random()*360+' 90% 60%)';
+    document.body.append(c);
+    c.animate([{transform:'none'},{transform:'translateY(105vh) rotate(720deg)'}],{duration:1500+Math.random()*1500}).onfinish=()=>c.remove();
+  }
+});
+})();
 </script>
 </body>
 </html>
