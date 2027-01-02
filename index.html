@@ -317,5 +317,34 @@ find.oninput=()=>{
 };
 })();
 </script>
+<script>
+(()=>{
+const MIN=25;
+const b=document.createElement('button');
+const label='⏱️ Start '+MIN+' min focus';
+b.textContent=label;
+b.style.cssText='width:100%;padding:14px;border-radius:12px;margin-top:10px';
+noteBox.after(b);
+let id=null;
+const stop=()=>{clearInterval(id);id=null;b.textContent=label};
+b.onclick=()=>{
+  if(id){stop();return}
+  const end=Date.now()+MIN*60000;
+  const tick=()=>{
+    const left=Math.max(0,Math.ceil((end-Date.now())/1000));
+    b.textContent='⏹️ '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' (tap to stop)';
+    if(!left){
+      stop();
+      const work=prompt('25 min done! What did you finish?');
+      if(work&&work.trim()){
+        noteBox.value=(noteBox.value?noteBox.value+', ':'')+work.trim();
+        noteBox.oninput();noteBox.onchange();
+        set(key(new Date()),'w');
+      }
+    }  };
+  id=setInterval(tick,1000);tick();
+};
+})();
+</script>
 </body>
 </html>
