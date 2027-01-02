@@ -346,5 +346,47 @@ b.onclick=()=>{
 };
 })();
 </script>
+<script>
+(()=>{
+const b=document.createElement('button');
+b.textContent='💾 Download backup';
+b.style.cssText='width:100%;padding:14px;border-radius:12px;margin-top:10px';
+document.querySelector('main').append(b);
+b.onclick=()=>{
+  const data={};
+  Object.keys(localStorage)
+    .filter(k=>k.startsWith('kaam-map')||k.startsWith('streaky-notes'))
+    .forEach(k=>data[k]=localStorage.getItem(k));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  a.download='streaky-backup.json';
+  a.click();
+};
+})();
+</script>
+<script>
+(()=>{
+const pick=document.createElement('input');
+pick.type='file';pick.accept='.json';pick.hidden=true;
+const b=document.createElement('button');
+b.textContent='📂 Restore backup';
+b.style.cssText='width:100%;padding:14px;border-radius:12px;margin-top:10px';
+document.querySelector('main').append(b,pick);
+b.onclick=()=>pick.click();
+pick.onchange=async()=>{
+  try{
+    const data=JSON.parse(await pick.files[0].text());
+    for(const k in data){
+      if(!k.startsWith('kaam-map')&&!k.startsWith('streaky-notes'))continue;
+      const old=JSON.parse(data[k]);
+      const now=JSON.parse(localStorage.getItem(k)||'{}');
+      localStorage.setItem(k,JSON.stringify({...old,...now}));
+    }
+    alert('Backup restored!');
+    location.reload();
+  }catch(e){alert('This file could not be read.')}
+};
+})();
+</script>
 </body>
 </html>
