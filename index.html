@@ -288,5 +288,20 @@ list.innerHTML='<h3>Upcoming holidays</h3>'+all.filter(x=>x.date>=today).slice(0
 scroll.ownerDocument.getElementById('scroll').after(list);
 })();
 </script>
+<script>
+(()=>{
+const s=document.createElement('button');
+s.textContent='📤 Share my streak';
+s.style.cssText='width:100%;padding:14px;border-radius:12px;margin-top:10px';
+stats.after(s);
+s.onclick=async()=>{
+  const text=stats.textContent+' Track yours on Streaky 🔥 https://saurabhkhotele.github.io/streaky/';
+  try{
+    if(navigator.share) await navigator.share({text});
+    else{await navigator.clipboard.writeText(text);alert('Copied! Paste it anywhere.')}
+  }catch(e){}
+};
+})();
+</script>
 </body>
 </html>
