@@ -303,5 +303,19 @@ s.onclick=async()=>{
 };
 })();
 </script>
+<script>
+(()=>{
+const find=document.createElement('input');
+find.placeholder='🔍 Search old notes';
+find.style.cssText='width:100%;box-sizing:border-box;padding:12px;margin-top:16px;font:inherit';
+list.before(find);
+find.oninput=()=>{
+  const word=find.value.toLowerCase();
+  list.querySelectorAll('p').forEach(p=>{
+    p.hidden=!p.textContent.toLowerCase().includes(word);
+  });
+};
+})();
+</script>
 </body>
 </html>
